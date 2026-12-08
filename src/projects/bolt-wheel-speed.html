@@ -39,6 +39,69 @@
     <p class="lead">Two layers, 1.9 by 1.9 in, with all 26 parts on the top side.</p>
     <p>The under-glow board is four layers and 2.8 by 2.8 in, so this board has half the layers and under half the area.</p>
     <p>Power and the sensor come in on the left edge at J1 and J2. The microcontroller is in the middle, the two CAN connectors are along the bottom edge, and the programming header P1 is on the right <span class="ref">Fig. 3</span>.</p>
-    <p><b>Next.</b> Rev 2 will be smaller than Rev 1.</p>
+    <p><b>Next.</b> Rev 2 will be smaller than Rev 1, and it changes the sensor (see <a href="#sensor">Sensor</a>).</p>
+  </div>
+</div>
+
+<h2 class="display" id="sensor">Sensor</h2>
+<p class="byline">Rev 1 was designed around a placeholder sensor. After a design review on Dec 8, Rev 2 changes it to the Infineon TLE4922.</p>
+
+<div class="rev-wrap">
+  <table class="rev">
+    <thead><tr><th scope="col">Revision</th><th scope="col">Date</th><th scope="col">Sensor</th><th scope="col">Notes</th></tr></thead>
+    <tr><td>Rev 1</td><td>Nov 17</td><td>ZF GS100502, a 3-wire Hall gear-tooth sensor.</td><td>A provisional choice made before layout. I picked a Hall sensor over variable reluctance and 2-wire active ABS types because it gives a clean digital signal, reads near zero speed, and works with a plain steel target.</td></tr>
+    <tr><td>Rev 2</td><td>Dec 8</td><td>Infineon TLE4922, an active Hall speed sensor with an open-drain output.</td><td>Changed after a design review. Its <a href="https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/8884/TLE4922XANFHALA1.pdf">datasheet</a> is the source for the TLE4922 figures in this section.</td></tr>
+  </table>
+</div>
+
+<div class="split">
+  <div class="prose">
+    <p><b>Built for this job.</b> Infineon describes the TLE4922 as optimized for two- and three-wheeled vehicles. It is specified from -40 to 155 °C junction temperature, with ±3 kV ESD protection.</p>
+    <p><b>More forgiving to mount.</b> The maximum air gap is 3.2 mm, and it tolerates 0.8 mm of run-out in the target. Chassis owns the mounting, so a wider tolerance makes their job easier.</p>
+  </div>
+  <div class="prose">
+    <p><b>Fits the input stage.</b> The output is a plain open-drain edge signal, so it works with the pull-up, filter and Schmitt buffer I designed for a 3-wire Hall sensor. It is specified up to 8 kHz, well above what a wheel produces (estimate in the <a href="#rationale">rationale</a> below).</p>
+    <p><b>What it costs.</b> It reports edges only, with no direction, which is fine for a wheel that turns one way. It is a through-hole part, so the sensor sits on a harness and the board gets a connector. The datasheet's circuit also puts 200 Ω in the supply line. At about 5 mA that drops about 1 V, so I still have to check the 4.5 V minimum supply against the 5 V rail before Rev 2.</p>
+  </div>
+</div>
+
+<h2 class="display" id="target">Target ring</h2>
+<p class="byline">The sensor will read a slotted ring on the rear wheel. We have not measured it yet.</p>
+
+<div class="band">
+  <div class="wrap grid grid-2 match" style="--a:1125fr; --b:1125fr;">
+    <figure>
+      <div class="im"><a class="zoom" href="../assets/img/w_ring.jpg"><img loading="lazy" src="../assets/img/w_ring.jpg" width="1125" height="1500" alt="Slotted steel-colored ring with three screws lying on a workbench"></a></div>
+      <figcaption><b>Fig. 4</b>The slotted ring we plan to use as the target, Dec 8, before measuring.</figcaption>
+    </figure>
+    <figure>
+      <div class="im"><a class="zoom" href="../assets/img/w_wheel.jpg"><img loading="lazy" src="../assets/img/w_wheel.jpg" width="1125" height="1500" alt="Rear wheel of the motorcycle with the brake disc and hub, and the chain sprocket behind"></a></div>
+      <figcaption><b>Fig. 5</b>The rear wheel, Dec 8, where the ring would mount <span class="ref">Fig. 4</span>.</figcaption>
+    </figure>
+  </div>
+</div>
+
+<div class="split">
+  <div class="prose">
+    <p><b>To measure.</b> First a magnet test, since a stainless ring would not work with a Hall sensor. Then the slot count, which the firmware needs to turn pulses into speed, and the slot width, land width and pitch at the radius where the sensor will sit. Last, how much the ring wobbles once it is on the wheel.</p>
+  </div>
+  <div class="prose">
+    <p><b>Bench test.</b> Before ordering sensors, spin the real ring with a drill and watch the output on a scope at several air gaps up to about 3 mm. If the signal is clean, the ring works as a target. If not, the fallback is a purpose-made target wheel, which is a Chassis change and not a board change.</p>
+  </div>
+</div>
+
+<h2 class="display" id="rationale">Design rationale</h2>
+<p class="byline">Summarized from my November 2026 write-up, which I wrote before layout. The board is not yet built or tested.</p>
+
+<div class="split">
+  <div class="prose">
+    <p><b>Why measure wheel speed.</b> The motor controller does not broadcast motor RPM, so rear wheel speed cannot be worked out from it. The dash, the VCU (traction control needs front and rear slip) and the data logger all need the reading.</p>
+    <p><b>Why a Hall sensor.</b> Variable reluctance sensors fade near zero speed, and 2-wire active ABS sensors mostly need a magnetic encoder ring. A Hall gear-tooth sensor gives a clean digital signal and reads plain steel.</p>
+    <p><b>Built to swap.</b> I planned a solder jumper to pick 5 V or 12 V for the sensor supply, a generic connector pinout (V+, GND, signal), and ordinary 0603 pull-up and filter parts that can be retuned.</p>
+  </div>
+  <div class="prose">
+    <p><b>Power.</b> 12 V in with reverse-polarity protection and a TVS diode, a buck converter to 5 V for the sensor, and an LDO to 3.3 V for the microcontroller.</p>
+    <p><b>Signal.</b> Each sensor input has a pull-up, an RC filter, a series resistor with a clamp, and a Schmitt-trigger buffer. The firmware measures the time between edges with timer input capture, because counting pulses in a fixed window is too coarse at low speed.</p>
+    <p><b>Sizing.</b> With an assumed 600 mm tire and a 40-tooth target, the signal is about 58 Hz at 10 km/h and about 1.2 kHz at 200 km/h. The real ring's slot count will replace that assumption.</p>
   </div>
 </div>

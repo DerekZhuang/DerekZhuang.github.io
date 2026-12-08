@@ -33,7 +33,7 @@ SHORT_NAME = "Derek Zhuang"
 EMAIL = "derekzhuang12345@gmail.com"
 LINKEDIN = "https://www.linkedin.com/in/derek-zhuang-6246352b1"
 PDF = "https://drive.google.com/file/d/1knBHxL6q7wfWigkeNkA8Oi-ZfvWAPpQj/view"
-UPDATED = "Nov 2026"
+UPDATED = "Dec 2026"
 # Set this once the site is live (for example "https://username.github.io/portfolio")
 # so shared links show a preview image. Leave empty until then.
 SITE_URL = "https://derekzhuang.github.io"
@@ -56,9 +56,10 @@ PROJECTS = [
         "title": "BOLT wheel speed sensor board",
         "where": "BOLT at Virginia Tech, started October 2026",
         "byline": "BOLT Controls, Virginia Tech's electric motorcycle team. Project started in October 2026, with the schematic and PCB layout done in Altium Designer.",
-        "summary": "A second CAN board for the bike, built on the under-glow board's base: it reads a Hall effect wheel speed sensor and reports over CAN. Rev 1 is a fully routed two-layer, 1.9 in square board.",
+        "summary": "A second CAN board for the bike, built on the under-glow board's base: it reads a Hall effect wheel speed sensor and reports over CAN. Rev 1 is a fully routed two-layer, 1.9 in square board. After a design review, Rev 2 moves to the Infineon TLE4922 sensor.",
         "thumb": "w_board.jpg", "thumb_size": (940, 978), "thumb_pos": "50% 50%", "thumb_line": True,
         "thumb_alt": "3D view of the routed wheel speed board",
+        "sections": [("connectors", "Connectors"), ("layout", "PCB layout"), ("sensor", "Sensor"), ("target", "Target ring"), ("rationale", "Design rationale")],
     },
     {
         "group": "Robotics",
