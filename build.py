@@ -94,6 +94,17 @@ PROJECTS = [
     },
     {
         "group": "Other",
+        "slug": "h2gp",
+        "title": "H2GP fuel cell race car electronics",
+        "where": "H2GP hydrogen fuel cell racing, January 2025 to June 2026",
+        "byline": "H2GP hydrogen fuel cell racing, January 2025 to June 2026. Crew member, then Driver and Electrical/Battery Systems Lead from August 2025.",
+        "summary": "I proposed, built, and bench-tested the buck stage that steps a split hydrogen fuel cell down to the car's 1S LiPo, which ran the full season without a failure. I also built the telemetry and controller hardware from a teammate's design and drove at the California regional.",
+        "thumb": "g_buck.jpg", "thumb_size": (1500, 1490), "thumb_pos": "50% 70%",
+        "thumb_alt": "Four stacked buck converter modules on the bench",
+        "sections": [("power", "Power stage"), ("telemetry", "Telemetry and controller"), ("race", "Race day")],
+    },
+    {
+        "group": "Other",
         "slug": "hatch",
         "title": "Hatch, a full-stack marketplace",
         "where": "A friend's startup, July to August 2026",
@@ -107,8 +118,9 @@ PROJECTS = [
 
 INTRO = (
     "I work on the electrical side of competition machines: power distribution, wiring, and deciding where the "
-    "electronics go. I was Electrical Lead on FRC Team 6560 for 2025-26 and now mentor the team. I also drive and "
-    "run electrical and battery systems for an H2GP hydrogen fuel-cell race car. On the Controls subteam at BOLT, "
+    "electronics go. I was Electrical Lead on FRC Team 6560 for 2025-26 and now mentor the team. I also drove and "
+    "ran the electrical and battery systems for an "
+    '<a href="projects/h2gp.html">H2GP hydrogen fuel-cell race car</a>. On the Controls subteam at BOLT, '
     "Virginia Tech's electric motorcycle team, I am designing an "
     '<a href="projects/bolt-underglow.html">LED controller board</a> and a <a href="projects/bolt-wheel-speed.html">wheel speed sensor board</a>, and I am working toward PCB and chip design.'
 )

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>H2GP fuel cell race car electronics | Derek (Ziheng) Zhuang</title>
+<meta name="description" content="I proposed, built, and bench-tested the buck stage that steps a split hydrogen fuel cell down to the car&#x27;s 1S LiPo, which ran the full season without a failure. I also built the telemetry and controller hardware from a teammate&#x27;s design and drove at the California regional.">
+<meta property="og:title" content="H2GP fuel cell race car electronics | Derek (Ziheng) Zhuang">
+<meta property="og:description" content="I proposed, built, and bench-tested the buck stage that steps a split hydrogen fuel cell down to the car&#x27;s 1S LiPo, which ran the full season without a failure. I also built the telemetry and controller hardware from a teammate&#x27;s design and drove at the California regional.">
+<meta property="og:image" content="https://derekzhuang.github.io/assets/img/g_buck.jpg">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head"><div class="in">
+  <a class="brand" href="../index.html">Derek (Ziheng) Zhuang</a>
+  <nav aria-label="Site">
+    <a href="../index.html">All projects</a>
+    <a href="https://drive.google.com/file/d/1knBHxL6q7wfWigkeNkA8Oi-ZfvWAPpQj/view">Portfolio PDF</a>
+    <a href="https://www.linkedin.com/in/derek-zhuang-6246352b1">LinkedIn</a>
+    <a href="mailto:derekzhuang12345@gmail.com">Email</a>
+  </nav>
+</div></header>
+<main id="main">
+<article class="wrap">
+<div class="opener">
+  <div class="opener-text">
+    <header class="page-head">
+  <h1 class="display">H2GP fuel cell race car electronics</h1>
+  <p class="byline">H2GP hydrogen fuel cell racing, January 2025 to June 2026. Crew member, then Driver and Electrical/Battery Systems Lead from August 2025.</p>
+  <nav class="onpage" aria-label="On this page"><span>On this page</span><a href="#power">Power stage</a><a href="#telemetry">Telemetry and controller</a><a href="#race">Race day</a></nav>
+</header>
+    <div class="prose">
+      <p>An H2GP car runs on a hydrogen fuel cell alongside a 1S LiPo battery, and a buck stage steps the fuel cell's voltage down to the battery. The team split the fuel cell into two halves so the buck stage only sees half the voltage. We had neither the time nor the experience for a custom PCB, so I proposed paralleling off-the-shelf buck modules to get the current rating we needed.</p>
+      <p>The table below shows which parts of the car's electronics are mine and which I built from a teammate's design.</p>
+    </div>
+  </div>
+  <figure id="fig-1" class="bleed-r">
+    <div class="im"><a class="zoom" href="../assets/img/g_buck.webp"><img src="../assets/img/g_buck.webp" srcset="../assets/img/g_buck-800.webp 800w, ../assets/img/g_buck-1200.webp 1200w, ../assets/img/g_buck.webp 1500w" sizes="(max-width: 600px) 100vw, (max-width: 1100px) 50vw, 640px" width="1500" height="1490" alt="Four stacked buck converter modules clipped to test leads on an engineering notebook page titled Buck Testing Rig"></a></div>
+    <figcaption><b>Fig. 1</b>The four stacked MP1584EN buck modules on the bench, on the "Buck Testing Rig" page of the team notebook.</figcaption>
+  </figure>
+</div>
+
+<div class="rev-wrap">
+  <table class="rev">
+    <thead><tr><th scope="col">System</th><th scope="col">My part</th><th scope="col">What it does</th><th scope="col">Result</th></tr></thead>
+    <tr><td>Power stage</td><td>Proposed, built, and bench-tested it</td><td>Four MP1584EN buck modules in parallel step the split fuel cell down to the 1S LiPo.</td><td>Ran the full season without a failure.</td></tr>
+    <tr><td>Telemetry</td><td>Built the hardware; a teammate led the design</td><td>INA226 sensors and an ESP32 on the car send readings over ESP-NOW to a second ESP32 in the pits.</td><td>The team used the battery drain rate to time fuel cell swaps.</td></tr>
+    <tr><td>Controller</td><td>Built it; a teammate designed it</td><td>An Arduino Nano Every with MOSFET circuits for the purge solenoid and the battery path, in place of the stock PCB.</td><td>Later replaced by the telemetry ESP32, which also runs the purge.</td></tr>
+  </table>
+</div>
+
+<h2 class="display" id="power">Power stage</h2>
+<div class="split">
+  <div class="prose">
+    <p>I built the stage from four MP1584EN mini buck boards. Before paralleling them I matched their output voltages, then soldered them into one positive and one negative output and added diodes so current could not flow back into a module. Both fuel cell halves feed all four modules <a class="ref" href="#fig-1">Fig. 1</a>.</p>
+  </div>
+  <div class="prose">
+    <p>On the bench I compared the split input against the full fuel cell voltage by measuring real output against ideal output. The stage was about 89% efficient from the split input and about 78% from the full voltage. None of the modules ran hot, and the stage ran the full season without a failure.</p>
+  </div>
+</div>
+
+<h2 class="display" id="telemetry">Telemetry and controller</h2>
+<p class="byline">My teammate led the design of both. I assisted him and built the hardware as the team's electrical lead while the rest of the team focused on the mechanical side.</p>
+<div class="split wide-fig">
+  <figure id="fig-2">
+    <div class="im line"><a class="zoom" href="../assets/img/g_telem.webp"><img src="../assets/img/g_telem.webp" srcset="../assets/img/g_telem-800.webp 800w, ../assets/img/g_telem.webp 1092w" sizes="(max-width: 600px) 100vw, (max-width: 1100px) 50vw, 640px" width="1092" height="524" alt="Telemetry Viewer plots of fuel cell and battery voltage, current, and power over about four minutes" loading="lazy"></a></div>
+    <figcaption><b>Fig. 2</b>Team telemetry from an earlier test with the split fuel cell, shared by my teammate on Feb 14, 2026. F is the fuel cell side and B is the battery. Fuel cell power peaks above 30&nbsp;W, and negative battery power means the battery is draining.</figcaption>
+  </figure>
+  <div class="prose">
+    <p>The telemetry system is built around INA226 boards that measure voltage and current, one for the fuel cell and one for the battery. Each board gets a 3&nbsp;mΩ shunt in place of its stock resistor and connects to an ESP32 on the car over I²C. Once a second, the car's ESP32 sends its readings over ESP-NOW to a second ESP32 in the pits with an external antenna, which feeds Telemetry Viewer on a laptop and exports the data as CSV <a class="ref" href="#fig-2">Fig. 2</a>.</p>
+    <p>In the pits we watched how fast the battery drained to decide when to swap fuel cells.</p>
+    <p>Before the ESP32, the car's electronics ran on an Arduino Nano Every in place of the stock PCB. I built its two perfboard circuits: an N-channel MOSFET switch that pulses the purge solenoid to clear water from the fuel cell, and an N- and P-channel MOSFET circuit, switched from a radio channel, that controls the battery path after earlier races where the battery drained too fast.</p>
+  </div>
+</div>
+
+<h2 class="display" id="race">Race day</h2>
+<div class="split">
+  <div class="prose">
+    <p>As the driver, my job was to stay calm, notice when the car was acting up, call it in for repairs, and tell the team what I was feeling from the car.</p>
+    <p>At the California regional at Westminster High School on March 1, 2026, the car kept pulling slightly right on the straights. At first it seemed minor, but it started costing us time and positions, so I called it in. The team checked the steering servo's left and right offsets, which were correct, and swapped the fuel cell.</p>
+  </div>
+  <div class="prose">
+    <p>It still pulled right, so I brought it in again. With the steering and the fuel cell ruled out, we found the body shell was mounted slightly low and scraping the front right wheel. We trimmed the shell so it could not touch the wheel, and after that we won back the 3 positions we lost in the stops.</p>
+    <p>We qualified for the regional through local races but did not qualify for Worlds.</p>
+  </div>
+</div>
+
+<nav class="next" aria-label="More projects"><div><span>Previous</span><a href="belly-pans.html">Belly pans: where the electronics live</a></div><div class="fwd"><span>Next</span><a href="hatch.html">Hatch, a full-stack marketplace</a></div></nav>
+</article>
+</main>
+<footer class="tb"><div class="cells">
+  <span><b>Derek Zhuang</b>Engineering portfolio</span>
+  <span>H2GP fuel cell race car electronics</span>
+  <span>Updated Dec 2026. <a href="https://drive.google.com/file/d/1knBHxL6q7wfWigkeNkA8Oi-ZfvWAPpQj/view">PDF version</a></span>
+</div></footer>
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<div class="opener">
+  <div class="opener-text">
+    <!--head-->
+    <div class="prose">
+      <p>An H2GP car runs on a hydrogen fuel cell alongside a 1S LiPo battery, and a buck stage steps the fuel cell's voltage down to the battery. The team split the fuel cell into two halves so the buck stage only sees half the voltage. We had neither the time nor the experience for a custom PCB, so I proposed paralleling off-the-shelf buck modules to get the current rating we needed.</p>
+      <p>The table below shows which parts of the car's electronics are mine and which I built from a teammate's design.</p>
+    </div>
+  </div>
+  <figure class="bleed-r">
+    <div class="im"><a class="zoom" href="../assets/img/g_buck.jpg"><img src="../assets/img/g_buck.jpg" width="1500" height="1490" alt="Four stacked buck converter modules clipped to test leads on an engineering notebook page titled Buck Testing Rig"></a></div>
+    <figcaption><b>Fig. 1</b>The four stacked MP1584EN buck modules on the bench, on the "Buck Testing Rig" page of the team notebook.</figcaption>
+  </figure>
+</div>
+
+<div class="rev-wrap">
+  <table class="rev">
+    <thead><tr><th scope="col">System</th><th scope="col">My part</th><th scope="col">What it does</th><th scope="col">Result</th></tr></thead>
+    <tr><td>Power stage</td><td>Proposed, built, and bench-tested it</td><td>Four MP1584EN buck modules in parallel step the split fuel cell down to the 1S LiPo.</td><td>Ran the full season without a failure.</td></tr>
+    <tr><td>Telemetry</td><td>Built the hardware; a teammate led the design</td><td>INA226 sensors and an ESP32 on the car send readings over ESP-NOW to a second ESP32 in the pits.</td><td>The team used the battery drain rate to time fuel cell swaps.</td></tr>
+    <tr><td>Controller</td><td>Built it; a teammate designed it</td><td>An Arduino Nano Every with MOSFET circuits for the purge solenoid and the battery path, in place of the stock PCB.</td><td>Later replaced by the telemetry ESP32, which also runs the purge.</td></tr>
+  </table>
+</div>
+
+<h2 class="display" id="power">Power stage</h2>
+<div class="split">
+  <div class="prose">
+    <p>I built the stage from four MP1584EN mini buck boards. Before paralleling them I matched their output voltages, then soldered them into one positive and one negative output and added diodes so current could not flow back into a module. Both fuel cell halves feed all four modules <span class="ref">Fig. 1</span>.</p>
+  </div>
+  <div class="prose">
+    <p>On the bench I compared the split input against the full fuel cell voltage by measuring real output against ideal output. The stage was about 89% efficient from the split input and about 78% from the full voltage. None of the modules ran hot, and the stage ran the full season without a failure.</p>
+  </div>
+</div>
+
+<h2 class="display" id="telemetry">Telemetry and controller</h2>
+<p class="byline">My teammate led the design of both. I assisted him and built the hardware as the team's electrical lead while the rest of the team focused on the mechanical side.</p>
+<div class="split wide-fig">
+  <figure>
+    <div class="im line"><a class="zoom" href="../assets/img/g_telem.png"><img src="../assets/img/g_telem.png" width="1092" height="524" alt="Telemetry Viewer plots of fuel cell and battery voltage, current, and power over about four minutes" loading="lazy"></a></div>
+    <figcaption><b>Fig. 2</b>Team telemetry from an earlier test with the split fuel cell, shared by my teammate on Feb 14, 2026. F is the fuel cell side and B is the battery. Fuel cell power peaks above 30&nbsp;W, and negative battery power means the battery is draining.</figcaption>
+  </figure>
+  <div class="prose">
+    <p>The telemetry system is built around INA226 boards that measure voltage and current, one for the fuel cell and one for the battery. Each board gets a 3&nbsp;mΩ shunt in place of its stock resistor and connects to an ESP32 on the car over I²C. Once a second, the car's ESP32 sends its readings over ESP-NOW to a second ESP32 in the pits with an external antenna, which feeds Telemetry Viewer on a laptop and exports the data as CSV <span class="ref">Fig. 2</span>.</p>
+    <p>In the pits we watched how fast the battery drained to decide when to swap fuel cells.</p>
+    <p>Before the ESP32, the car's electronics ran on an Arduino Nano Every in place of the stock PCB. I built its two perfboard circuits: an N-channel MOSFET switch that pulses the purge solenoid to clear water from the fuel cell, and an N- and P-channel MOSFET circuit, switched from a radio channel, that controls the battery path after earlier races where the battery drained too fast.</p>
+  </div>
+</div>
+
+<h2 class="display" id="race">Race day</h2>
+<div class="split">
+  <div class="prose">
+    <p>As the driver, my job was to stay calm, notice when the car was acting up, call it in for repairs, and tell the team what I was feeling from the car.</p>
+    <p>At the California regional at Westminster High School on March 1, 2026, the car kept pulling slightly right on the straights. At first it seemed minor, but it started costing us time and positions, so I called it in. The team checked the steering servo's left and right offsets, which were correct, and swapped the fuel cell.</p>
+  </div>
+  <div class="prose">
+    <p>It still pulled right, so I brought it in again. With the steering and the fuel cell ruled out, we found the body shell was mounted slightly low and scraping the front right wheel. We trimmed the shell so it could not touch the wheel, and after that we won back the 3 positions we lost in the stops.</p>
+    <p>We qualified for the regional through local races but did not qualify for Worlds.</p>
+  </div>
+</div>
