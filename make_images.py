@@ -20,7 +20,7 @@ SRC = ROOT / "src" / "img"
 OUT = ROOT / "docs" / "assets" / "img"
 STEPS = [(800, 1000), (1200, 1500)]   # (variant width, smallest original that gets it)
 # Link previews (og:image) need a JPEG, so the home page thumbnails are also copied as they are.
-KEEP_ORIGINAL = {"p1_wiring.jpg", "b_layout.jpg", "p2_v2.jpg", "p3_robot.jpg", "h_intake.jpg"}
+KEEP_ORIGINAL = {"p1_wiring.jpg", "b_layout.jpg", "p2_v2.jpg", "p3_robot.jpg", "h_intake.jpg", "w_board2.jpg"}
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)

@@ -3,12 +3,13 @@
     <!--head-->
     <div class="prose">
       <p>My second board on BOLT's Controls subteam. It reads a Hall effect wheel speed sensor and puts the readings on the bike's CAN bus.</p>
-      <p>It is built on the same base as the <a href="bolt-underglow.html">under-glow board</a>, with the same STM32C092RCT6 microcontroller and the power and microcontroller sheets I drew for that board. Rev 1 is fully routed <span class="ref">Fig. 1</span>.</p>
+      <p>It is built on the same base as the <a href="bolt-underglow.html">under-glow board</a>, using the power and microcontroller sheets I drew for that board. Rev 1 is fully routed. Rev 2 is a new layout of the same parts on a smaller board <span class="ref">Fig. 1</span>.</p>
+      <p>Both layouts use the under-glow board's STM32C092RCT6, which is now out of stock, so the board is moving to a new microcontroller (see <a href="#mcu">Microcontroller</a>).</p>
     </div>
   </div>
   <figure>
-    <div class="im line"><a class="zoom" href="../assets/img/w_board.jpg"><img src="../assets/img/w_board.jpg" width="940" height="978" alt="3D view of the routed two-layer wheel speed board in Altium"></a></div>
-    <figcaption><b>Fig. 1</b>Rev 1 in Altium's 3D view, Nov 17.</figcaption>
+    <div class="im line"><a class="zoom" href="../assets/img/w_board2.jpg"><img src="../assets/img/w_board2.jpg" width="1032" height="1053" alt="3D view of the Rev 2 wheel speed board in Altium, with the microcontroller in the middle and four connectors on the left and bottom edges"></a></div>
+    <figcaption><b>Fig. 1</b>Rev 2 in Altium's 3D view, Dec 8.</figcaption>
   </figure>
 </div>
 
@@ -28,18 +29,57 @@
 </div>
 
 <h2 class="display" id="layout">PCB layout</h2>
-<p class="byline">Rev 1, Nov 17, 2026, in Altium Designer.</p>
+<p class="byline">Rev 1 and Rev 2 side by side at the same scale, in Altium Designer. Rev 2 fits the same parts on a smaller board.</p>
 
-<div class="split wide-fig">
-  <figure>
-    <div class="im"><a class="zoom" href="../assets/img/w_layout.png"><img loading="lazy" src="../assets/img/w_layout.png" width="1324" height="1320" alt="Routed two-layer PCB layout of the wheel speed board in Altium"></a></div>
-    <figcaption><b>Fig. 3</b>The routed board, Nov 17. Red is top copper, blue is bottom copper, and yellow is silkscreen.</figcaption>
-  </figure>
+<div class="band">
+  <div class="wrap grid grid-2 match" style="--a:1010fr; --b:1010fr;">
+    <figure>
+      <div class="im"><a class="zoom" href="../assets/img/w_lay1.png"><img loading="lazy" src="../assets/img/w_lay1.png" width="1010" height="1011" alt="Routed two-layer PCB layout of Rev 1, 1.9 inches square"></a></div>
+      <figcaption><b>Fig. 3</b>Rev 1, Nov 17. Red is top copper, blue is bottom copper, and yellow is silkscreen.</figcaption>
+    </figure>
+    <figure>
+      <div class="im"><a class="zoom" href="../assets/img/w_lay2.png"><img loading="lazy" src="../assets/img/w_lay2.png" width="1010" height="1011" alt="PCB layout of Rev 2, 1.6 inches square, drawn at the same scale as Rev 1"></a></div>
+      <figcaption><b>Fig. 4</b>Rev 2, Dec 9, at the same scale as <span class="ref">Fig. 3</span>.</figcaption>
+    </figure>
+  </div>
+</div>
+
+<div class="rev-wrap">
+  <table class="rev">
+    <thead><tr><th scope="col">Revision</th><th scope="col">Date</th><th scope="col">Board</th><th scope="col">Notes</th></tr></thead>
+    <tr><td>Rev 1</td><td>Nov 17</td><td>1.9 by 1.9 in, 3.58 sq in, two layers.</td><td>26 parts, all on the top side. Altium puts the component density at 23.5%.</td></tr>
+    <tr><td>Rev 2</td><td>Dec 9</td><td>1.6 by 1.6 in, 2.55 sq in, two layers.</td><td>The same 26 parts in about 29% less board area. Component density goes up to 32.9%.</td></tr>
+  </table>
+</div>
+
+<div class="split">
   <div class="prose">
-    <p class="lead">Two layers, 1.9 by 1.9 in, with all 26 parts on the top side.</p>
-    <p>The under-glow board is four layers and 2.8 by 2.8 in, so this board has half the layers and under half the area.</p>
-    <p>Power and the sensor come in on the left edge at J1 and J2. The microcontroller is in the middle, the two CAN connectors are along the bottom edge, and the programming header P1 is on the right <span class="ref">Fig. 3</span>.</p>
-    <p><b>Next.</b> Rev 2 will be smaller than Rev 1, and it changes the sensor (see <a href="#sensor">Sensor</a>).</p>
+    <p><b>Why smaller.</b> A smaller board is easier to find a place for on the bike. Rev 2 keeps the plan of Rev 1: the sensor connector J2 on the left edge, the microcontroller in the middle, the two CAN connectors along the bottom and the programming header P1 on the right. The power input J1 moves up to the top left corner <span class="ref">Fig. 4</span>.</p>
+  </div>
+  <div class="prose">
+    <p><b>Against the under-glow board.</b> The under-glow board is four layers and 2.8 by 2.8 in. Rev 1 already had half the layers and under half the area, and Rev 2 is about a third of the area.</p>
+    <p><b>Still open.</b> Both layouts carry the 64-pin microcontroller, which has to change (see <a href="#mcu">Microcontroller</a>). Rev 2 also changes the sensor (see <a href="#sensor">Sensor</a>).</p>
+  </div>
+</div>
+
+<h2 class="display" id="mcu">Microcontroller</h2>
+<p class="byline">Both layouts were built around the STM32C092RCT6 from the under-glow board. It is out of stock as of Dec 9, so the board needs a new default microcontroller.</p>
+
+<div class="split">
+  <figure>
+    <div class="im line"><a class="zoom" href="../assets/img/w_mcu1.png"><img loading="lazy" src="../assets/img/w_mcu1.png" width="1357" height="1505" alt="Microcontroller schematic sheet with the 64-pin STM32C092RCT6, six signal pins connected and the rest marked no-connect"></a></div>
+    <figcaption><b>Fig. 5</b>The microcontroller sheet both layouts use, Dec 9. Six signal pins are connected, and the rest are marked no-connect.</figcaption>
+  </figure>
+  <div>
+    <div class="prose">
+      <p><b>Six pins in use.</b> The board connects six of the 64-pin part's signal pins: the sensor input on PA0, CAN RX and TX, the two SWD programming pins, and reset <span class="ref">Fig. 5</span>.</p>
+      <p><b>The new part.</b> The <a href="https://www.st.com/en/microcontrollers-microprocessors/stm32c092fb.html">STM32C092FBP6</a> is from the same STM32C092 line, in a 20-pin TSSOP that is 6.5 by 4.4 mm instead of a 10 by 10 mm LQFP. It keeps the FDCAN controller, and all six pins the board uses are on it <span class="ref">Fig. 6</span>. It has 128 KB of flash instead of 256 KB.</p>
+      <p><b>Where it stands.</b> The part is imported and placed on the sheet but not wired yet, and both layouts still carry the 64-pin part.</p>
+    </div>
+    <figure>
+      <div class="im line"><a class="zoom" href="../assets/img/w_mcu2.png"><img loading="lazy" src="../assets/img/w_mcu2.png" width="762" height="410" alt="Schematic symbol of the 20-pin STM32C092FBP6, not yet wired"></a></div>
+      <figcaption><b>Fig. 6</b>The 20-pin STM32C092FBP6, Dec 9, placed on the sheet but not yet wired.</figcaption>
+    </figure>
   </div>
 </div>
 
@@ -72,11 +112,11 @@
   <div class="wrap grid grid-2 match" style="--a:1125fr; --b:1125fr;">
     <figure>
       <div class="im"><a class="zoom" href="../assets/img/w_ring.jpg"><img loading="lazy" src="../assets/img/w_ring.jpg" width="1125" height="1500" alt="Slotted steel-colored ring with three screws lying on a workbench"></a></div>
-      <figcaption><b>Fig. 4</b>The slotted ring we plan to use as the target, Dec 8, before measuring.</figcaption>
+      <figcaption><b>Fig. 7</b>The slotted ring we plan to use as the target, Dec 8, before measuring.</figcaption>
     </figure>
     <figure>
       <div class="im"><a class="zoom" href="../assets/img/w_wheel.jpg"><img loading="lazy" src="../assets/img/w_wheel.jpg" width="1125" height="1500" alt="Rear wheel of the motorcycle with the brake disc and hub, and the chain sprocket behind"></a></div>
-      <figcaption><b>Fig. 5</b>The rear wheel, Dec 8, where the ring would mount <span class="ref">Fig. 4</span>.</figcaption>
+      <figcaption><b>Fig. 8</b>The rear wheel, Dec 8, where the ring would mount <span class="ref">Fig. 7</span>.</figcaption>
     </figure>
   </div>
 </div>
