@@ -66,11 +66,27 @@
 <p class="byline">My teammate designed this controller, and I built it.</p>
 <div class="split">
   <div class="prose">
-    <p>The car needs several small electronic functions, and the team wanted one central controller running all of them instead of separate parts, to cut complexity, size, and weight and make the car more reliable. A custom PCB would have taken more time and effort than we had, so the controller became an Arduino Nano Every with cheap off-the-shelf parts on small perfboard circuits. It takes power from the radio receiver through a crimped JR servo connector.</p>
+    <p>The <a href="https://www.h2grandprix.com/shop?product=h2gp-pro-h-cell-2-0">H-Cell 2.0 kit</a> comes with its own control board, a large, heavy board in a clear blue case. The car needs several small electronic functions, and the team wanted one central controller running all of them, to cut complexity, size, and weight and make the car more reliable. A custom PCB would have taken more time and effort than we had, so the replacement became an Arduino Nano Every with cheap off-the-shelf parts on small perfboard circuits. It takes power from the radio receiver through a crimped JR servo connector <a class="ref" href="#fig-2">Fig. 2</a>.</p>
   </div>
+  <figure id="fig-2">
+    <div class="im"><a class="zoom" href="../assets/img/g_notebook.webp"><img src="../assets/img/g_notebook.webp" width="757" height="926" alt="Notebook page with the battery circuit schematic and a block diagram of the car's electronics" loading="lazy"></a></div>
+    <figcaption><b>Fig. 2</b>Notebook page from the team's build guide: the battery circuit and how the controller connects to the receiver, servo, motor controller, fuel cell, buck stage, and capacitor banks. This version used an IRF9540 P-channel MOSFET; the guide's parts list has the IRF4905.</figcaption>
+  </figure>
+</div>
+<div class="split">
   <div class="prose">
     <p>Its first job is the purge solenoid. The fuel cell makes its best power when pressure builds up inside it, but the water it produces still has to get out. The Arduino opens the solenoid for 100&nbsp;ms every 75&nbsp;s, long enough for the water to escape without losing much pressure.</p>
-    <p>The solenoid circuit is an IRFZ44N N-channel MOSFET on a 3 by 5 hole perfboard. A 10&nbsp;kΩ resistor from gate to source holds the MOSFET off unless the Arduino drives the gate, and the drain switches the solenoid's negative side to ground.</p>
+    <p>The solenoid circuit is an IRFZ44N N-channel MOSFET on a 3 by 5 hole perfboard. A 10&nbsp;kΩ resistor from gate to source holds the MOSFET off unless the Arduino drives the gate, and the drain switches the solenoid's negative side to ground <a class="ref" href="#fig-3">Fig. 3 and 4</a>.</p>
+  </div>
+  <div class="grid grid-2 match" style="--a:0.636fr; --b:0.582fr;">
+    <figure id="fig-3">
+      <div class="im"><a class="zoom" href="../assets/img/g_sol1.webp"><img src="../assets/img/g_sol1.webp" width="350" height="550" alt="Solenoid circuit on perfboard, front, with the MOSFET and resistor" loading="lazy"></a></div>
+      <figcaption><b>Fig. 3</b>Solenoid circuit, front.</figcaption>
+    </figure>
+    <figure id="fig-4">
+      <div class="im"><a class="zoom" href="../assets/img/g_sol2.webp"><img src="../assets/img/g_sol2.webp" width="320" height="550" alt="Solenoid circuit on perfboard, back, with the solder joints" loading="lazy"></a></div>
+      <figcaption><b>Fig. 4</b>Solenoid circuit, back.</figcaption>
+    </figure>
   </div>
 </div>
 
@@ -79,24 +95,51 @@
 <div class="split">
   <div class="prose">
     <p>In earlier races the battery drained far too fast for the length of the race. The fuel cell and battery were wired in parallel, and our fuel cells were dried out and poorly maintained, so they made well under their rated 30&nbsp;W. The battery picked up most of the load, especially under hard acceleration, and once it ran down the car could not run on hydrogen alone and we were out of the race. Getting more power out of the fuel cells helped, but the battery still drained, so the team added this circuit.</p>
+    <p>It pairs an IRFZ44N N-channel MOSFET with an IRF4905 P-channel MOSFET on a 6 by 7 hole perfboard, inline between a male and a female XT60 connector <a class="ref" href="#fig-5">Fig. 5 and 6</a>. The Arduino reads a channel from the radio receiver, and when the pulse is at least 1.5&nbsp;ms it turns on the N-channel MOSFET. That pulls the P-channel gate down through one 10&nbsp;kΩ resistor and closes the switch. The other 10&nbsp;kΩ holds the gate at the source otherwise, so the switch stays open by default. My teammate also modeled the circuit in LTspice.</p>
+    <p>With the circuit in the car, we had to swap the battery less often.</p>
   </div>
-  <div class="prose">
-    <p>It pairs an IRFZ44N N-channel MOSFET with an IRF4905 P-channel MOSFET on a 6 by 7 hole perfboard with two 10&nbsp;kΩ resistors, and it sits inline between a male and a female XT60 connector. The Arduino reads a channel from the radio receiver and turns the circuit on when the pulse is at least 1.5&nbsp;ms, so it can be switched from the transmitter. My teammate also modeled the circuit in LTspice.</p>
+  <div class="grid grid-2 match" style="--a:0.5fr; --b:0.548fr;">
+    <figure id="fig-5">
+      <div class="im"><a class="zoom" href="../assets/img/g_bms1.webp"><img src="../assets/img/g_bms1.webp" width="280" height="560" alt="Battery circuit, front, with two MOSFETs between XT60 connectors" loading="lazy"></a></div>
+      <figcaption><b>Fig. 5</b>Battery circuit, front, between its XT60 connectors.</figcaption>
+    </figure>
+    <figure id="fig-6">
+      <div class="im"><a class="zoom" href="../assets/img/g_bms2.webp"><img src="../assets/img/g_bms2.webp" width="340" height="620" alt="Battery circuit, back, with one MOSFET tab taped" loading="lazy"></a></div>
+      <figcaption><b>Fig. 6</b>Back, with one MOSFET tab wrapped in electrical tape.</figcaption>
+    </figure>
   </div>
 </div>
 
 <h2 class="display" id="telemetry">Telemetry</h2>
 <p class="byline">My teammate led the design. I assisted him and built the hardware as the team's electrical lead while the rest of the team focused on the mechanical side.</p>
 <div class="split wide-fig">
-  <figure id="fig-2">
+  <figure id="fig-7">
     <div class="im line"><a class="zoom" href="../assets/img/g_telem.webp"><img src="../assets/img/g_telem.webp" srcset="../assets/img/g_telem-800.webp 800w, ../assets/img/g_telem.webp 1092w" sizes="(max-width: 600px) 100vw, (max-width: 1100px) 50vw, 640px" width="1092" height="524" alt="Telemetry Viewer plots of fuel cell and battery voltage, current, and power over about four minutes" loading="lazy"></a></div>
-    <figcaption><b>Fig. 2</b>Team telemetry from an earlier test with the split fuel cell, shared by my teammate on Feb 14, 2026. F is the fuel cell side and B is the battery. Fuel cell power peaks above 30&nbsp;W, and negative battery power means the battery is draining.</figcaption>
+    <figcaption><b>Fig. 7</b>Team telemetry from an earlier test with the split fuel cell, shared by my teammate on Feb 14, 2026. F is the fuel cell side and B is the battery. Fuel cell power peaks above 30&nbsp;W, and negative battery power means the battery is draining.</figcaption>
   </figure>
   <div class="prose">
-    <p>The telemetry system is built around INA226 boards that measure voltage and current, one for the fuel cell and one for the battery. Each board gets a 3&nbsp;mΩ shunt in place of its stock resistor and connects to an ESP32 on the car over I²C. Once a second, the car's ESP32 sends its readings over ESP-NOW to a second ESP32 in the pits with an external antenna, which feeds Telemetry Viewer on a laptop and exports the data as CSV <a class="ref" href="#fig-2">Fig. 2</a>.</p>
+    <p>The telemetry system uses two INA226 boards that measure voltage and current, one for the fuel cell and one for the battery, and both ran on the race car. Each board gets a 3&nbsp;mΩ shunt in place of its stock resistor and connects to an ESP32 on the car over I²C. Once a second, the car's ESP32 sends its readings over ESP-NOW to a second ESP32 in the pits with an external antenna, which feeds Telemetry Viewer on a laptop and exports the data as CSV <a class="ref" href="#fig-7">Fig. 7 to 11</a>.</p>
     <p>In the pits we watched how fast the battery drained to decide when to swap fuel cells.</p>
-    <p>The car's ESP32 also took over from the Arduino controller and runs the purge solenoid as well.</p>
+    <p>The car's ESP32 also took over from the Arduino controller and runs the purge solenoid as well. Fig. 8 to 11 come from the team's telemetry build guide.</p>
   </div>
+</div>
+<div class="grid grid-4">
+  <figure id="fig-8">
+    <div class="im fit"><img src="../assets/img/g_ina1.webp" srcset="../assets/img/g_ina1-800.webp 800w, ../assets/img/g_ina1.webp 1400w" sizes="(max-width: 600px) 100vw, (max-width: 1100px) 50vw, 640px" width="1400" height="1050" alt="INA226 board wired inline between two XT30 connectors" loading="lazy"></div>
+    <figcaption><b>Fig. 8</b>An INA226 board wired inline between XT30 connectors, before heat shrink.</figcaption>
+  </figure>
+  <figure id="fig-9">
+    <div class="im fit"><img src="../assets/img/g_ina2.webp" width="900" height="1779" alt="Finished INA226 sensor module in clear heat shrink" loading="lazy"></div>
+    <figcaption><b>Fig. 9</b>A finished sensor module in clear heat shrink, with its power and I²C leads.</figcaption>
+  </figure>
+  <figure id="fig-10">
+    <div class="im fit"><img src="../assets/img/g_esp.webp" width="900" height="1200" alt="ESP32 board with its header pins removed and leads soldered on" loading="lazy"></div>
+    <figcaption><b>Fig. 10</b>The car's ESP32 with its header pins removed and leads soldered on.</figcaption>
+  </figure>
+  <figure id="fig-11">
+    <div class="im fit"><a class="zoom" href="../assets/img/g_telem2.webp"><img src="../assets/img/g_telem2.webp" srcset="../assets/img/g_telem2-800.webp 800w, ../assets/img/g_telem2-1200.webp 1200w, ../assets/img/g_telem2.webp 1920w" sizes="(max-width: 600px) 100vw, (max-width: 1100px) 50vw, 640px" width="1920" height="1040" alt="Telemetry Viewer plots from a longer log" loading="lazy"></a></div>
+    <figcaption><b>Fig. 11</b>A longer log in Telemetry Viewer.</figcaption>
+  </figure>
 </div>
 
 <h2 class="display" id="race">Race day</h2>
