@@ -56,9 +56,9 @@ PROJECTS = [
         "title": "BOLT wheel speed sensor board",
         "where": "BOLT at Virginia Tech, started October 2026",
         "byline": "BOLT Controls, Virginia Tech's electric motorcycle team. Project started in October 2026, with the schematic and PCB layout done in Altium Designer.",
-        "summary": "A second CAN board for the bike, built on the under-glow board's base: it reads a Hall effect wheel speed sensor and reports over CAN. Rev 2 shrinks the two-layer board from 1.9 to 1.6 in square and moves to the Infineon TLE4922 sensor, and the board is switching to a 20-pin microcontroller because the original is out of stock.",
-        "thumb": "w_board2.jpg", "thumb_size": (1032, 1053), "thumb_pos": "50% 50%", "thumb_line": True,
-        "thumb_alt": "3D view of the Rev 2 wheel speed board",
+        "summary": "A second CAN board for the bike, built on the under-glow board's base: it reads Hall effect wheel speed sensors on both wheels and reports over CAN. Rev 2 shrank the two-layer board from 1.9 to 1.6 in square and moved to the Infineon TLE4922 sensor. Rev 3 adds the second sensor input and a 20-pin microcontroller by putting parts on both sides, and passes design rule check.",
+        "thumb": "w_board3.jpg", "thumb_size": (1042, 1030), "thumb_pos": "50% 50%", "thumb_line": True,
+        "thumb_alt": "3D view of the Rev 3 wheel speed board",
         "sections": [("connectors", "Connectors"), ("layout", "PCB layout"), ("mcu", "Microcontroller"), ("sensor", "Sensor"), ("target", "Target ring"), ("rationale", "Design rationale")],
     },
     {

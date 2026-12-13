@@ -2,19 +2,19 @@
   <div class="opener-text">
     <!--head-->
     <div class="prose">
-      <p>My second board on BOLT's Controls subteam. It reads a Hall effect wheel speed sensor and puts the readings on the bike's CAN bus.</p>
-      <p>It is built on the same base as the <a href="bolt-underglow.html">under-glow board</a>, using the power and microcontroller sheets I drew for that board. Rev 1 is fully routed. Rev 2 is a new layout of the same parts on a smaller board <span class="ref">Fig. 1</span>.</p>
-      <p>Both layouts use the under-glow board's STM32C092RCT6, which is now out of stock, so the board is moving to a new microcontroller (see <a href="#mcu">Microcontroller</a>).</p>
+      <p>My second board on BOLT's Controls subteam. It reads Hall effect wheel speed sensors on both wheels and puts the readings on the bike's CAN bus.</p>
+      <p>It is built on the same base as the <a href="bolt-underglow.html">under-glow board</a>, using the power and microcontroller sheets I drew for that board. Rev 1 and Rev 2 are fully routed layouts with one sensor input. Rev 3 adds the second sensor input, moves to a 20-pin microcontroller and puts parts on both sides of the board <span class="ref">Fig. 1</span>.</p>
+      <p>Rev 3 passes Altium's design rule and electrical rule checks with no violations. The board is not yet fabricated or tested.</p>
     </div>
   </div>
   <figure>
-    <div class="im line"><a class="zoom" href="../assets/img/w_board2.jpg"><img src="../assets/img/w_board2.jpg" width="1032" height="1053" alt="3D view of the Rev 2 wheel speed board in Altium, with the microcontroller in the middle and four connectors on the left and bottom edges"></a></div>
-    <figcaption><b>Fig. 1</b>Rev 2 in Altium's 3D view, Dec 8.</figcaption>
+    <div class="im line"><a class="zoom" href="../assets/img/w_board3.jpg"><img src="../assets/img/w_board3.jpg" width="1042" height="1030" alt="3D view of the top of the Rev 3 wheel speed board in Altium, with two CAN connectors on the left, two sensor connectors on the right, the fuse holder and power connector at the top, and the microcontroller and programming header along the bottom edge"></a></div>
+    <figcaption><b>Fig. 1</b>Top of Rev 3 in Altium's 3D view, Dec 13.</figcaption>
   </figure>
 </div>
 
 <h2 class="display" id="connectors">Connectors</h2>
-<p class="byline">Power, the sensor and the CAN bus come onto the board through four connectors.</p>
+<p class="byline">Power, the sensors and the CAN bus come onto the board through four connectors on Rev 1 and Rev 2, and five on Rev 3.</p>
 
 <div class="split">
   <figure>
@@ -22,14 +22,14 @@
     <figcaption><b>Fig. 2</b>Connector sheet, Nov 17: CAN, external power, and sensor input.</figcaption>
   </figure>
   <div class="prose">
-    <p><b>Power.</b> J1 brings in 12 V and ground <span class="ref">Fig. 2</span>.</p>
-    <p><b>Sensor.</b> J2 gives the sensor 5 V and ground, and its second pin carries the sensor signal to the microcontroller.</p>
+    <p><b>Power.</b> J1 brings in 12 V and ground <span class="ref">Fig. 2</span>. On Rev 3 the 12 V goes through the under-glow board's protection circuit first: a blade fuse, a TVS diode and a Zener-gated MOSFET.</p>
+    <p><b>Sensor.</b> On Rev 1 and Rev 2, J2 gives the sensor 5 V and ground, and its second pin carries the sensor signal to the microcontroller. Rev 3 adds J3 so one board reads both wheels, one sensor per connector, and powers both sensors from the protected 12 V rail (see <a href="#sensor">Sensor</a>).</p>
     <p><b>CAN.</b> CAN_1 and CAN_2 are wired pin for pin, with CAN_H and CAN_L tapped off to the transceiver, so the bus passes straight through the board.</p>
   </div>
 </div>
 
 <h2 class="display" id="layout">PCB layout</h2>
-<p class="byline">Rev 1 and Rev 2 side by side at the same scale, in Altium Designer. Rev 2 fits the same parts on a smaller board.</p>
+<p class="byline">Three layouts at the same scale, in Altium Designer. Rev 2 fits the same parts on a smaller board, and Rev 3 adds the second sensor input and the protection circuit in slightly less area than Rev 2.</p>
 
 <div class="band">
   <div class="wrap grid grid-2 match" style="--a:1010fr; --b:1010fr;">
@@ -49,7 +49,21 @@
     <thead><tr><th scope="col">Revision</th><th scope="col">Date</th><th scope="col">Board</th><th scope="col">Notes</th></tr></thead>
     <tr><td>Rev 1</td><td>Nov 17</td><td>1.9 by 1.9 in, 3.58 sq in, two layers.</td><td>26 parts, all on the top side. Altium puts the component density at 23.5%.</td></tr>
     <tr><td>Rev 2</td><td>Dec 9</td><td>1.6 by 1.6 in, 2.55 sq in, two layers.</td><td>The same 26 parts in about 29% less board area. Component density goes up to 32.9%.</td></tr>
+    <tr><td>Rev 3</td><td>Dec 13</td><td>1.6 by 1.55 in, 2.47 sq in, two layers.</td><td>Parts on both sides. Adds the second sensor connector, the 12 V protection circuit and the 20-pin microcontroller. Altium puts the component density at 41.1%. No design rule violations.</td></tr>
   </table>
+</div>
+
+<div class="band">
+  <div class="wrap grid grid-2 match" style="--a:999fr; --b:1030fr;">
+    <figure>
+      <div class="im"><a class="zoom" href="../assets/img/w_lay3.png"><img loading="lazy" src="../assets/img/w_lay3.png" width="1010" height="1011" alt="Routed two-layer PCB layout of Rev 3, 1.6 by 1.55 inches, drawn at the same scale as Rev 1 and Rev 2"></a></div>
+      <figcaption><b>Fig. 5</b>Rev 3, Dec 13, at the same scale as <span class="ref">Fig. 3</span> and <span class="ref">Fig. 4</span>. CAN is on the left half and the two sensor inputs are on the right.</figcaption>
+    </figure>
+    <figure>
+      <div class="im"><a class="zoom" href="../assets/img/w_bot3.jpg"><img loading="lazy" src="../assets/img/w_bot3.jpg" width="1370" height="1330" alt="3D view of the bottom side of Rev 3, with the resistors, capacitors, protection diodes, MOSFET and two small ICs"></a></div>
+      <figcaption><b>Fig. 6</b>Bottom side of Rev 3 in Altium's 3D view, Dec 13, seen from below, so left and right are mirrored.</figcaption>
+    </figure>
+  </div>
 </div>
 
 <div class="split">
@@ -57,28 +71,38 @@
     <p><b>Why smaller.</b> A smaller board is easier to find a place for on the bike. Rev 2 keeps the plan of Rev 1: the sensor connector J2 on the left edge, the microcontroller in the middle, the two CAN connectors along the bottom and the programming header P1 on the right. The power input J1 moves up to the top left corner <span class="ref">Fig. 4</span>.</p>
   </div>
   <div class="prose">
-    <p><b>Against the under-glow board.</b> The under-glow board is four layers and 2.8 by 2.8 in. Rev 1 already had half the layers and under half the area, and Rev 2 is about a third of the area.</p>
-    <p><b>Still open.</b> Both layouts carry the 64-pin microcontroller, which has to change (see <a href="#mcu">Microcontroller</a>). Rev 2 also changes the sensor (see <a href="#sensor">Sensor</a>).</p>
+    <p><b>Against the under-glow board.</b> The under-glow board is four layers and 2.8 by 2.8 in. Rev 1 already had half the layers and under half the area, and Rev 2 and Rev 3 are each about a third of the area.</p>
+  </div>
+</div>
+
+<div class="split">
+  <div class="prose">
+    <p><b>Both sides.</b> Rev 1 and Rev 2 put every part on the top. Rev 3 keeps the connectors, fuse holder, U1, the microcontroller U4 and the programming header P1 on top <span class="ref">Fig. 5</span>, and moves the resistors, most of the capacitors, the protection parts, U2, U3 and TVS1 to the bottom <span class="ref">Fig. 6</span>. That is what makes room for J3 and the protection circuit.</p>
+    <p><b>Split by function.</b> The CAN connectors and their parts are on the left half, and the sensor connectors and their input parts are on the right, so the bus stays away from the sensor inputs. The power input sits at the top and the microcontroller along the bottom edge between the two halves.</p>
+  </div>
+  <div class="prose">
+    <p><b>No ground pour.</b> On a teammate's advice I left out a solid ground pour. Copper that does not act as a return path for a signal can cause problems for the signals around it, and uneven copper across the board can warp it during reflow.</p>
+    <p><b>Checks.</b> As of Dec 13, Rev 3 has no design rule or electrical rule violations, no unrouted nets, and the schematic and layout match.</p>
   </div>
 </div>
 
 <h2 class="display" id="mcu">Microcontroller</h2>
-<p class="byline">Both layouts were built around the STM32C092RCT6 from the under-glow board. It is out of stock as of Dec 9, so the board needs a new default microcontroller.</p>
+<p class="byline">Rev 1 and Rev 2 were built around the STM32C092RCT6 from the under-glow board. It went out of stock on Dec 9, so Rev 3 moves to the 20-pin STM32C092FBP6.</p>
 
 <div class="split">
   <figure>
     <div class="im line"><a class="zoom" href="../assets/img/w_mcu1.png"><img loading="lazy" src="../assets/img/w_mcu1.png" width="1357" height="1505" alt="Microcontroller schematic sheet with the 64-pin STM32C092RCT6, six signal pins connected and the rest marked no-connect"></a></div>
-    <figcaption><b>Fig. 5</b>The microcontroller sheet both layouts use, Dec 9. Six signal pins are connected, and the rest are marked no-connect.</figcaption>
+    <figcaption><b>Fig. 7</b>The microcontroller sheet Rev 1 and Rev 2 use, Dec 9. Six signal pins are connected, and the rest are marked no-connect.</figcaption>
   </figure>
   <div>
     <div class="prose">
-      <p><b>Six pins in use.</b> The board connects six of the 64-pin part's signal pins: the sensor input on PA0, CAN RX and TX, the two SWD programming pins, and reset <span class="ref">Fig. 5</span>.</p>
-      <p><b>The new part.</b> The <a href="https://www.st.com/en/microcontrollers-microprocessors/stm32c092fb.html">STM32C092FBP6</a> is from the same STM32C092 line, in a 20-pin TSSOP that is 6.5 by 4.4 mm instead of a 10 by 10 mm LQFP. It keeps the FDCAN controller, and all six pins the board uses are on it <span class="ref">Fig. 6</span>. It has 128 KB of flash instead of 256 KB.</p>
-      <p><b>Where it stands.</b> The part is imported and placed on the sheet but not wired yet, and both layouts still carry the 64-pin part.</p>
+      <p><b>Six pins in use.</b> Rev 1 and Rev 2 connect six of the 64-pin part's signal pins: the sensor input on PA0, CAN RX and TX, the two SWD programming pins, and reset <span class="ref">Fig. 7</span>.</p>
+      <p><b>The new part.</b> The <a href="https://www.st.com/en/microcontrollers-microprocessors/stm32c092fb.html">STM32C092FBP6</a> is from the same STM32C092 line, in a 20-pin TSSOP that is 6.5 by 4.4 mm instead of a 10 by 10 mm LQFP. It keeps the FDCAN controller, and all six pins the board uses are on it <span class="ref">Fig. 8</span>. It has 128 KB of flash instead of 256 KB.</p>
+      <p><b>Where it stands.</b> On Dec 9 the part was placed on the sheet but not yet wired <span class="ref">Fig. 8</span>. Rev 3 has it wired and laid out as U4, along the bottom edge next to the programming header <span class="ref">Fig. 5</span>.</p>
     </div>
     <figure>
       <div class="im line"><a class="zoom" href="../assets/img/w_mcu2.png"><img loading="lazy" src="../assets/img/w_mcu2.png" width="762" height="410" alt="Schematic symbol of the 20-pin STM32C092FBP6, not yet wired"></a></div>
-      <figcaption><b>Fig. 6</b>The 20-pin STM32C092FBP6, Dec 9, placed on the sheet but not yet wired.</figcaption>
+      <figcaption><b>Fig. 8</b>The 20-pin STM32C092FBP6, Dec 9, placed on the sheet but not yet wired.</figcaption>
     </figure>
   </div>
 </div>
@@ -101,7 +125,7 @@
   </div>
   <div class="prose">
     <p><b>Fits the input stage.</b> The output is a plain open-drain edge signal, so it works with the pull-up, filter and Schmitt buffer I designed for a 3-wire Hall sensor. It is specified up to 8 kHz, well above what a wheel produces (estimate in the <a href="#rationale">rationale</a> below).</p>
-    <p><b>What it costs.</b> It reports edges only, with no direction, which is fine for a wheel that turns one way. It is a through-hole part, so the sensor sits on a harness and the board gets a connector. The datasheet's circuit also puts 200 Ω in the supply line. At about 5 mA that drops about 1 V, so I still have to check the 4.5 V minimum supply against the 5 V rail before Rev 2.</p>
+    <p><b>What it costs.</b> It reports edges only, with no direction, which is fine for a wheel that turns one way. It is a through-hole part, so the sensor sits on a harness and the board gets a connector. The datasheet's circuit also puts 200 Ω in the supply line. At about 5 mA that drops about 1 V, which could take a 5 V supply below the sensor's 4.5 V minimum, so Rev 3 powers the sensors from the protected 12 V rail instead.</p>
   </div>
 </div>
 
@@ -112,11 +136,11 @@
   <div class="wrap grid grid-2 match" style="--a:1125fr; --b:1125fr;">
     <figure>
       <div class="im"><a class="zoom" href="../assets/img/w_ring.jpg"><img loading="lazy" src="../assets/img/w_ring.jpg" width="1125" height="1500" alt="Slotted steel-colored ring with three screws lying on a workbench"></a></div>
-      <figcaption><b>Fig. 7</b>The slotted ring we plan to use as the target, Dec 8, before measuring.</figcaption>
+      <figcaption><b>Fig. 9</b>The slotted ring we plan to use as the target, Dec 8, before measuring.</figcaption>
     </figure>
     <figure>
       <div class="im"><a class="zoom" href="../assets/img/w_wheel.jpg"><img loading="lazy" src="../assets/img/w_wheel.jpg" width="1125" height="1500" alt="Rear wheel of the motorcycle with the brake disc and hub, and the chain sprocket behind"></a></div>
-      <figcaption><b>Fig. 8</b>The rear wheel, Dec 8, where the ring would mount <span class="ref">Fig. 7</span>.</figcaption>
+      <figcaption><b>Fig. 10</b>The rear wheel, Dec 8, where the ring would mount <span class="ref">Fig. 9</span>.</figcaption>
     </figure>
   </div>
 </div>
