@@ -101,7 +101,7 @@ PROJECTS = [
         "summary": "I proposed, built, and bench-tested the buck stage that steps a split hydrogen fuel cell down to the car's 1S LiPo, which ran the full season without a failure. I also built the telemetry and controller hardware from a teammate's design and drove at the California regional.",
         "thumb": "g_buck.jpg", "thumb_size": (1500, 1490), "thumb_pos": "50% 70%",
         "thumb_alt": "Four stacked buck converter modules on the bench",
-        "sections": [("power", "Power stage"), ("telemetry", "Telemetry and controller"), ("race", "Race day")],
+        "sections": [("power", "Power stage"), ("controller", "Replacing the stock PCB"), ("battery", "Battery circuit"), ("telemetry", "Telemetry"), ("race", "Race day")],
     },
     {
         "group": "Other",

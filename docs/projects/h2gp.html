@@ -29,7 +29,7 @@
     <header class="page-head">
   <h1 class="display">H2GP fuel cell race car electronics</h1>
   <p class="byline">H2GP hydrogen fuel cell racing, January 2025 to June 2026. Crew member, then Driver and Electrical/Battery Systems Lead from August 2025.</p>
-  <nav class="onpage" aria-label="On this page"><span>On this page</span><a href="#power">Power stage</a><a href="#telemetry">Telemetry and controller</a><a href="#race">Race day</a></nav>
+  <nav class="onpage" aria-label="On this page"><span>On this page</span><a href="#power">Power stage</a><a href="#controller">Replacing the stock PCB</a><a href="#battery">Battery circuit</a><a href="#telemetry">Telemetry</a><a href="#race">Race day</a></nav>
 </header>
     <div class="prose">
       <p>An H2GP car runs on a hydrogen fuel cell alongside a 1S LiPo battery, and a buck stage steps the fuel cell's voltage down to the battery. The team split the fuel cell into two halves so the buck stage only sees half the voltage. We had neither the time nor the experience for a custom PCB, so I proposed paralleling off-the-shelf buck modules to get the current rating we needed.</p>
@@ -46,8 +46,9 @@
   <table class="rev">
     <thead><tr><th scope="col">System</th><th scope="col">My part</th><th scope="col">What it does</th><th scope="col">Result</th></tr></thead>
     <tr><td>Power stage</td><td>Proposed, built, and bench-tested it</td><td>Four MP1584EN buck modules in parallel step the split fuel cell down to the 1S LiPo.</td><td>Ran the full season without a failure.</td></tr>
+    <tr><td>Controller</td><td>Built it; a teammate designed it</td><td>An Arduino Nano Every in place of the stock PCB, with a MOSFET switch for the fuel cell's purge solenoid.</td><td>One controller for the car's small electronics. Later replaced by the telemetry ESP32, which also runs the purge.</td></tr>
+    <tr><td>Battery circuit</td><td>Built it; a teammate designed it</td><td>An N- and P-channel MOSFET circuit on the battery line, switched from a radio channel.</td><td>The team's answer to the battery draining too fast in earlier races.</td></tr>
     <tr><td>Telemetry</td><td>Built the hardware; a teammate led the design</td><td>INA226 sensors and an ESP32 on the car send readings over ESP-NOW to a second ESP32 in the pits.</td><td>The team used the battery drain rate to time fuel cell swaps.</td></tr>
-    <tr><td>Controller</td><td>Built it; a teammate designed it</td><td>An Arduino Nano Every with MOSFET circuits for the purge solenoid and the battery path, in place of the stock PCB.</td><td>Later replaced by the telemetry ESP32, which also runs the purge.</td></tr>
   </table>
 </div>
 
@@ -61,8 +62,31 @@
   </div>
 </div>
 
-<h2 class="display" id="telemetry">Telemetry and controller</h2>
-<p class="byline">My teammate led the design of both. I assisted him and built the hardware as the team's electrical lead while the rest of the team focused on the mechanical side.</p>
+<h2 class="display" id="controller">Replacing the stock PCB</h2>
+<p class="byline">My teammate designed this controller, and I built it.</p>
+<div class="split">
+  <div class="prose">
+    <p>The car needs several small electronic functions, and the team wanted one central controller running all of them instead of separate parts, to cut complexity, size, and weight and make the car more reliable. A custom PCB would have taken more time and effort than we had, so the controller became an Arduino Nano Every with cheap off-the-shelf parts on small perfboard circuits. It takes power from the radio receiver through a crimped JR servo connector.</p>
+  </div>
+  <div class="prose">
+    <p>Its first job is the purge solenoid. The fuel cell makes its best power when pressure builds up inside it, but the water it produces still has to get out. The Arduino opens the solenoid for 100&nbsp;ms every 75&nbsp;s, long enough for the water to escape without losing much pressure.</p>
+    <p>The solenoid circuit is an IRFZ44N N-channel MOSFET on a 3 by 5 hole perfboard. A 10&nbsp;kΩ resistor from gate to source holds the MOSFET off unless the Arduino drives the gate, and the drain switches the solenoid's negative side to ground.</p>
+  </div>
+</div>
+
+<h2 class="display" id="battery">Battery management circuit</h2>
+<p class="byline">The controller's second circuit, also designed by my teammate and built by me.</p>
+<div class="split">
+  <div class="prose">
+    <p>In earlier races the battery drained far too fast for the length of the race. The fuel cell and battery were wired in parallel, and our fuel cells were dried out and poorly maintained, so they made well under their rated 30&nbsp;W. The battery picked up most of the load, especially under hard acceleration, and once it ran down the car could not run on hydrogen alone and we were out of the race. Getting more power out of the fuel cells helped, but the battery still drained, so the team added this circuit.</p>
+  </div>
+  <div class="prose">
+    <p>It pairs an IRFZ44N N-channel MOSFET with an IRF4905 P-channel MOSFET on a 6 by 7 hole perfboard with two 10&nbsp;kΩ resistors, and it sits inline between a male and a female XT60 connector. The Arduino reads a channel from the radio receiver and turns the circuit on when the pulse is at least 1.5&nbsp;ms, so it can be switched from the transmitter. My teammate also modeled the circuit in LTspice.</p>
+  </div>
+</div>
+
+<h2 class="display" id="telemetry">Telemetry</h2>
+<p class="byline">My teammate led the design. I assisted him and built the hardware as the team's electrical lead while the rest of the team focused on the mechanical side.</p>
 <div class="split wide-fig">
   <figure id="fig-2">
     <div class="im line"><a class="zoom" href="../assets/img/g_telem.webp"><img src="../assets/img/g_telem.webp" srcset="../assets/img/g_telem-800.webp 800w, ../assets/img/g_telem.webp 1092w" sizes="(max-width: 600px) 100vw, (max-width: 1100px) 50vw, 640px" width="1092" height="524" alt="Telemetry Viewer plots of fuel cell and battery voltage, current, and power over about four minutes" loading="lazy"></a></div>
@@ -71,7 +95,7 @@
   <div class="prose">
     <p>The telemetry system is built around INA226 boards that measure voltage and current, one for the fuel cell and one for the battery. Each board gets a 3&nbsp;mΩ shunt in place of its stock resistor and connects to an ESP32 on the car over I²C. Once a second, the car's ESP32 sends its readings over ESP-NOW to a second ESP32 in the pits with an external antenna, which feeds Telemetry Viewer on a laptop and exports the data as CSV <a class="ref" href="#fig-2">Fig. 2</a>.</p>
     <p>In the pits we watched how fast the battery drained to decide when to swap fuel cells.</p>
-    <p>Before the ESP32, the car's electronics ran on an Arduino Nano Every in place of the stock PCB. I built its two perfboard circuits: an N-channel MOSFET switch that pulses the purge solenoid to clear water from the fuel cell, and an N- and P-channel MOSFET circuit, switched from a radio channel, that controls the battery path after earlier races where the battery drained too fast.</p>
+    <p>The car's ESP32 also took over from the Arduino controller and runs the purge solenoid as well.</p>
   </div>
 </div>
 
