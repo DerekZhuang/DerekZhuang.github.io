@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BOLT A2C: anything-to-CAN test board | Derek (Ziheng) Zhuang</title>
+<meta name="description" content="Plug a sensor in and A2C puts whatever it outputs (UART, SPI, I2C or analog) on the CAN bus, which makes it a test tool for trying sensors. I inherited the design, reviewed it, and am rebuilding it around one sensor port, 3.3 V or 5 V sensor power, 12 V input and a new microcontroller.">
+<meta property="og:title" content="BOLT A2C: anything-to-CAN test board | Derek (Ziheng) Zhuang">
+<meta property="og:description" content="Plug a sensor in and A2C puts whatever it outputs (UART, SPI, I2C or analog) on the CAN bus, which makes it a test tool for trying sensors. I inherited the design, reviewed it, and am rebuilding it around one sensor port, 3.3 V or 5 V sensor power, 12 V input and a new microcontroller.">
+<meta property="og:image" content="https://derekzhuang.github.io/assets/img/a_plan.png">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head"><div class="in">
+  <a class="brand" href="../index.html">Derek (Ziheng) Zhuang</a>
+  <nav aria-label="Site">
+    <a href="../index.html">All projects</a>
+    <a href="https://drive.google.com/file/d/1knBHxL6q7wfWigkeNkA8Oi-ZfvWAPpQj/view">Portfolio PDF</a>
+    <a href="https://www.linkedin.com/in/derek-zhuang-6246352b1">LinkedIn</a>
+    <a href="mailto:derekzhuang12345@gmail.com">Email</a>
+  </nav>
+</div></header>
+<main id="main">
+<article class="wrap">
+<header class="page-head">
+  <h1 class="display">BOLT A2C: anything-to-CAN test board</h1>
+  <p class="byline">BOLT Controls, Virginia Tech's electric motorcycle team. An existing project I took over in December 2026 and am rebuilding in Altium Designer.</p>
+  <nav class="onpage" aria-label="On this page"><span>On this page</span><a href="#inherited">What I inherited</a><a href="#review">Review</a><a href="#rebuild">Rebuild</a><a href="#mcu">Microcontroller</a><a href="#status">Status</a></nav>
+</header>
+<div class="prose">
+  <p class="lead">A2C stands for anything to CAN. You plug a sensor into it, and it translates whatever the sensor puts out onto the CAN bus.</p>
+  <p>It is most likely not going on the bike. Its job is testing: plug in a sensor and read it on the CAN bus.</p>
+  <p>The project predates me. Alexander Bloom designed the board I inherited, and it passed through another member before coming to me in December 2026. I am rebuilding it. Nothing in the rebuild is fabricated yet, so this page covers the plan for the new version <a class="ref" href="#fig-1">Fig. 1</a>, the design I started from <a class="ref" href="#fig-2">Fig. 2</a>, and what I found in it.</p>
+</div>
+
+<div class="band">
+  <div class="wrap">
+    <figure id="fig-1">
+      <div class="im line"><a class="zoom" href="../assets/img/a_plan.webp"><img src="../assets/img/a_plan.webp" srcset="../assets/img/a_plan-800.webp 800w, ../assets/img/a_plan-1200.webp 1200w, ../assets/img/a_plan.webp 1530w" width="1530" height="700" sizes="(max-width: 1100px) 100vw, 1100px" alt="Block diagram of the planned rebuild: 12 V from the bike feeds a power block, which feeds a 3.3 V or 5 V sensor power select and the microcontroller. The sensor port connects through level shifting and input protection to the microcontroller, which connects to the CAN transceiver and two pass-through CAN connectors. Mode switches feed the microcontroller through a resistor ladder on one ADC pin."></a></div>
+      <figcaption><b>Fig. 1</b>The planned rebuild, Dec 13.</figcaption>
+    </figure>
+  </div>
+</div>
+
+<h2 class="display" id="inherited">What I inherited</h2>
+<p class="byline">The board as Alexander Bloom designed it, from the project files handed to me on Dec 13.</p>
+
+<div class="split">
+  <figure id="fig-2">
+    <div class="im line"><a class="zoom" href="../assets/img/a_board.webp"><img loading="lazy" src="../assets/img/a_board.webp" srcset="../assets/img/a_board-800.webp 800w, ../assets/img/a_board.webp 1360w" sizes="(max-width: 600px) 100vw, (max-width: 1100px) 50vw, 640px" width="1360" height="1680" alt="Top layer print of the inherited A2C board, with the boot switch and status LEDs at the top, two CAN connectors, the 32-pin microcontroller in the middle, the programming header on the left, and the 14-pin sensor header and power connector along the bottom. The silkscreen reads A2C Module Designed By Alexander Bloom."></a></div>
+    <figcaption><b>Fig. 2</b>The inherited board, designed by Alexander Bloom.</figcaption>
+  </figure>
+  <div class="prose">
+    <p><b>Microcontroller.</b> An STM32G431KBT6, a 32-pin part with one CAN FD controller, with a boot switch and three LEDs labeled Heartbeat, Sense and 3V3.</p>
+    <p><b>Sensor header.</b> One 14-pin header with a separate pin for every interface: a UART, I2C, SPI and three analog inputs, plus 3.3 V, 5 V and ground <a class="ref" href="#fig-3">Fig. 3</a>. Each of the 11 signal lines goes through a series resistor and a BAT54S diode pair that clamps it to ground and 3.3 V.</p>
+    <p><b>CAN.</b> A Microchip MCP2562FD transceiver. The termination is split into two 59 Ω resistors with a 4.7 nF capacitor to ground in the middle, with 47 pF filter capacitors and a CAN TVS diode on the lines. A note on the sheet says to leave the resistors off when the board is not at the end of the bus. CAN_1 and CAN_2 are wired pin for pin, so the bus passes straight through.</p>
+    <p><b>Power.</b> 5 V in on a 2-pin connector, and an ST LD3985 regulator makes 3.3 V.</p>
+    <p><b>Programming.</b> A 14-pin, 1.27 mm header with ESD protection on the debug lines.</p>
+  </div>
+</div>
+
+<div class="band">
+  <div class="wrap">
+    <figure id="fig-3">
+      <div class="im line"><a class="zoom" href="../assets/img/a_top.webp"><img loading="lazy" src="../assets/img/a_top.webp" srcset="../assets/img/a_top-800.webp 800w, ../assets/img/a_top-1200.webp 1200w, ../assets/img/a_top.webp 1640w" width="1640" height="975" sizes="(max-width: 1100px) 100vw, 1100px" alt="Top-level schematic of the inherited design: a header sheet, an IO protection sheet, the microcontroller sheet, the CAN transceiver sheet, a debug sheet and a power regulation sheet, with every UART, I2C, SPI and analog signal running from the header through IO protection to the microcontroller"></a></div>
+      <figcaption><b>Fig. 3</b>Top-level sheet of the inherited schematic. Every sensor signal runs from the header through IO protection to the microcontroller.</figcaption>
+    </figure>
+  </div>
+</div>
+
+<h2 class="display" id="review">Review of the inherited design</h2>
+<p class="byline">I went through the inherited schematics on Dec 13, with an AI-assisted check against ST's documentation. These are the things the rebuild changes.</p>
+
+<div class="rev-wrap">
+  <table class="rev">
+    <thead><tr><th scope="col">Area</th><th scope="col">Inherited design</th><th scope="col">Rebuild</th></tr></thead>
+    <tr><td>Heartbeat LED</td><td>D1, labeled Heartbeat, hangs off PG10-NRST, the reset pin, instead of a GPIO. By default that pin is the chip's reset input, and an LED to ground there can hold the chip in reset.</td><td>Move it to a GPIO.</td></tr>
+    <tr><td>Programming header</td><td>Pin 12 goes to JNTRST, the JTAG reset. On the <a href="https://blog.mbedded.ninja/programming/microcontrollers/stm32/">STDC14 layout</a> that ST-LINK V3 programmers use, pin 12 is NRST, which the programmer uses to connect under reset.</td><td>Wire pin 12 to NRST.</td></tr>
+    <tr><td>I2C</td><td>No pull-up resistors on SCL or SDA, which I2C needs.</td><td>Add pull-ups.</td></tr>
+    <tr><td>Input clamps</td><td>Every sensor line is clamped to 3.3 V, so a 5 V sensor's signal gets pulled down.</td><td>Clamp to match the selected sensor voltage.</td></tr>
+    <tr><td>Power input</td><td>5 V straight from a 2-pin connector, with no reverse-polarity or transient protection.</td><td>12 V from the bike, with protection.</td></tr>
+    <tr><td>Clock</td><td>No crystal, so CAN bit timing runs from the internal oscillator.</td><td>Add a crystal footprint.</td></tr>
+  </table>
+</div>
+
+<h2 class="display" id="rebuild">What the rebuild changes</h2>
+<p class="byline">The requirements I set after the knowledge transfer, Dec 13 <a class="ref" href="#fig-1">Fig. 1</a>.</p>
+
+<div class="split">
+  <div class="prose">
+    <p><b>One sensor port.</b> One port instead of the 14-pin header. It still has to carry one UART, one SPI, one I2C and three analog inputs.</p>
+    <p><b>Mode switches.</b> DIP switches switch resistors in and out of a voltage divider. The microcontroller reads the divider on one ADC pin to tell which mode is set, so the switches cost one pin instead of one pin each.</p>
+    <p><b>Sensor power.</b> Selectable between 3.3 V and 5 V, so the same port works with both kinds of sensor.</p>
+  </div>
+  <div class="prose">
+    <p><b>Power in.</b> 12 V from the bike instead of 5 V.</p>
+    <p><b>Level shifting.</b> Next to the microcontroller, for the logic pins.</p>
+    <p><b>CAN.</b> Still one bus passed straight through two connectors. The CAN pair is routed as a controlled-impedance differential pair.</p>
+    <p><b>Connectors.</b> The same kind as the team's other boards, such as the <a href="bolt-wheel-speed.html">wheel speed board</a>.</p>
+  </div>
+</div>
+
+<h2 class="display" id="mcu">Microcontroller</h2>
+<p class="byline">The new pin plan needs a new part.</p>
+
+<div class="prose">
+  <p><b>Why change.</b> One CAN bus needs only one CAN controller, so the inherited part was enough for CAN. What changes is the pin plan: one shared sensor port, the mode switches, sensor power control and level shifting.</p>
+  <p><b>First candidate.</b> I first looked at the 20-pin <a href="https://www.st.com/en/microcontrollers-microprocessors/stm32c092fb.html">STM32C092FBP6</a> from the wheel speed board, since sharing a part means sharing firmware. ST lists it with 18 I/Os, and a first count for A2C comes to about 20, so it is too small.</p>
+  <p><b>Next.</b> Choose the part and draw a pin map that puts every interface the sensor port needs on the right pins.</p>
+</div>
+
+<h2 class="display" id="status">Status</h2>
+<p class="byline">Where the rebuild stands.</p>
+
+<div class="rev-wrap">
+  <table class="rev">
+    <thead><tr><th scope="col">When</th><th scope="col">Step</th></tr></thead>
+    <tr><td>Dec 13</td><td>Took over the project, went through the knowledge transfer, reviewed the inherited design and set the requirements for the rebuild.</td></tr>
+    <tr><td>Next</td><td>Choose the microcontroller and draw the pin map.</td></tr>
+    <tr><td>Then</td><td>Schematic, layout and fabrication, then a bench test with real sensors on the CAN bus.</td></tr>
+  </table>
+</div>
+
+<nav class="next" aria-label="More projects"><div><span>Previous</span><a href="bolt-wheel-speed.html">BOLT wheel speed sensor board</a></div><div class="fwd"><span>Next</span><a href="robot-electrical.html">2026 robot electrical system</a></div></nav>
+</article>
+</main>
+<footer class="tb"><div class="cells">
+  <span><b>Derek Zhuang</b>Engineering portfolio</span>
+  <span>BOLT A2C: anything-to-CAN test board</span>
+  <span>Updated Dec 2026. <a href="https://drive.google.com/file/d/1knBHxL6q7wfWigkeNkA8Oi-ZfvWAPpQj/view">PDF version</a></span>
+</div></footer>
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>
