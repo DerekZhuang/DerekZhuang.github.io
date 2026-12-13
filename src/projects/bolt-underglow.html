@@ -92,3 +92,26 @@
   </div>
 </div>
 
+
+<h2 class="display" id="strips">LED strips</h2>
+<p class="byline">The strips I plan to use, all 5&nbsp;V addressable strips from BTF-Lighting. Power figures are the maximums on BTF's listings as of Dec 13, 2026. I have not measured them yet.</p>
+
+<div class="rev-wrap">
+  <table class="rev">
+    <thead><tr><th scope="col">Use</th><th scope="col">Length</th><th scope="col">Strip</th><th scope="col">Power and current at full white</th></tr></thead>
+    <tr><td>Underglow</td><td>2 strips, 50&nbsp;cm each</td><td><a href="https://www.btf-lighting.com/products/ws2812b-rgb-addressable-led-strip-dc5v">BTF WS2812B, Pure Gold wire</a>, 60 LEDs/m, so 30 LEDs per strip. IP65 or IP67 version, depending on how it is mounted. 100 LEDs/m is still under consideration.</td><td>Listed at 11&nbsp;W/m: 5.5&nbsp;W and 1.1&nbsp;A per strip, 2.2&nbsp;A for both.</td></tr>
+    <tr><td>Side streamers</td><td>2 strips, 60&nbsp;cm each</td><td><a href="https://www.btf-lighting.com/products/fcob-ws2812b-rgb-addressable-led-strip-180pixels">BTF FCOB WS2812B</a>, 180 pixels/m, so 108 per strip. No IP rating is listed, so it needs a sleeve or covered channel.</td><td>Listed at 9&nbsp;W/m: 5.4&nbsp;W and 1.08&nbsp;A per strip, 2.16&nbsp;A for both.</td></tr>
+    <tr><td>All four</td><td>2.2&nbsp;m in total</td><td>All on the 5&nbsp;V rail if they run from this board.</td><td>About 21.8&nbsp;W and 4.4&nbsp;A at 5&nbsp;V. About 4.5&nbsp;A with the logic added.</td></tr>
+  </table>
+</div>
+
+<div class="split">
+  <div class="prose">
+    <p><b>How I got the current.</b> Power per strip is the listed watts per meter times the length, and current is that power divided by 5&nbsp;V. For an underglow strip, 11&nbsp;W/m times 0.5&nbsp;m is 5.5&nbsp;W, and 5.5&nbsp;W divided by 5&nbsp;V is 1.1&nbsp;A. The board's own budget is harsher: it assumes 60&nbsp;mA per LED at full white, which puts each underglow strip at 1.8&nbsp;A.</p>
+    <p><b>Why two kinds.</b> Underglow is judged by how much light reaches the ground, which follows power, and the FCOB strip tops out at 9&nbsp;W/m. The streamers are seen directly, so the FCOB strip's continuous, dot-free line matters more there.</p>
+  </div>
+  <div class="prose">
+    <p><b>What it means for the board.</b> The LMR51450 buck is rated for 5&nbsp;A. All four strips at full white need about 4.5&nbsp;A by BTF's figures, which leaves little margin, and about 5.9&nbsp;A with the 60&nbsp;mA per LED budget. The board also has only two 5&nbsp;V strip outputs. Before the streamers can run from this board, it needs two more 5&nbsp;V outputs or a separate supply for them, plus a brightness cap in firmware or a larger buck.</p>
+    <p><b>Next.</b> Cut a 50&nbsp;cm sample of each strip, measure its current at full white on a bench supply, and replace the listed figures above with the measured ones.</p>
+  </div>
+</div>

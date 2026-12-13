@@ -48,7 +48,7 @@ PROJECTS = [
         "summary": "An LED controller board on the bike's CAN bus: two schematic revisions, a design review that found three problems, and a four-layer layout routed to zero design rule violations. Fabrication is planned for the end of November.",
         "thumb": "b_layout.jpg", "thumb_size": (1390, 1389), "thumb_pos": "50% 50%",
         "thumb_alt": "Routed four-layer PCB layout of the under-glow board",
-        "sections": [("schematic", "Schematic"), ("review", "Design review"), ("layout", "PCB layout")],
+        "sections": [("schematic", "Schematic"), ("review", "Design review"), ("layout", "PCB layout"), ("strips", "LED strips")],
     },
     {
         "group": "Boards",
