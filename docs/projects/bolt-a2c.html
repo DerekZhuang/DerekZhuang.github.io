@@ -27,12 +27,12 @@
 <header class="page-head">
   <h1 class="display">BOLT A2C: anything-to-CAN test board</h1>
   <p class="byline">BOLT Controls, Virginia Tech's electric motorcycle team. An existing project I took over in December 2026 and am rebuilding in Altium Designer.</p>
-  <nav class="onpage" aria-label="On this page"><span>On this page</span><a href="#inherited">What I inherited</a><a href="#review">Review</a><a href="#rebuild">Rebuild</a><a href="#mcu">Microcontroller</a><a href="#status">Status</a></nav>
+  <nav class="onpage" aria-label="On this page"><span>On this page</span><a href="#inherited">What I inherited</a><a href="#review">Review</a><a href="#firstpass">First pass</a><a href="#rebuild">Rebuild</a><a href="#mcu">Microcontroller</a><a href="#status">Status</a></nav>
 </header>
 <div class="prose">
   <p class="lead">A2C stands for anything to CAN. You plug a sensor into it, and it translates whatever the sensor puts out onto the CAN bus.</p>
   <p>It is most likely not going on the bike. Its job is testing: plug in a sensor and read it on the CAN bus.</p>
-  <p>The project predates me. Alexander Bloom designed the board I inherited, and it passed through another member before coming to me in December 2026. I am rebuilding it. Nothing in the rebuild is fabricated yet, so this page covers the plan for the new version <a class="ref" href="#fig-1">Fig. 1</a>, the design I started from <a class="ref" href="#fig-2">Fig. 2</a>, and what I found in it.</p>
+  <p>The project predates me. Alexander Bloom designed the board I inherited, and it passed through another member before coming to me in December 2026. I am rebuilding it. Nothing in the rebuild is fabricated yet, so this page covers the plan for the new version <a class="ref" href="#fig-1">Fig. 1</a>, the design I started from <a class="ref" href="#fig-2">Fig. 2</a>, what I found in it, and the first pass I drew during the handoff.</p>
 </div>
 
 <div class="band">
@@ -85,6 +85,51 @@
   </table>
 </div>
 
+<h2 class="display" id="firstpass">First pass</h2>
+<p class="byline">Sheets I drew with the member who had the project before me, during the handoff. Screenshots from Altium, with the grid removed.</p>
+
+<div class="split">
+  <figure id="fig-4">
+    <div class="im line"><a class="zoom" href="../assets/img/a_hdr.webp"><img loading="lazy" src="../assets/img/a_hdr.webp" width="881" height="1047" alt="Connector sheet with two 5-pin sensor connectors J1 and J2 (SCLK, ground, RX, TX, CS), the power input J3 and the two CAN connectors, with a note asking whether all the lines can run on a single 5-pin connector"></a></div>
+    <figcaption><b>Fig. 4</b>Connector sheet from the handoff: two sensor ports, power, and the CAN pass-through.</figcaption>
+  </figure>
+  <div class="prose">
+    <p><b>Sensor ports.</b> The inherited header gave every interface its own pins. The first pass replaces it with two 5-pin ports, J1 and J2, with the same pinout: SCLK, ground, RX, TX and CS <a class="ref" href="#fig-4">Fig. 4</a>. The pins are named by role instead of by interface, so one port can serve different kinds of sensor.</p>
+    <p><b>One port or two.</b> A note on the sheet asks whether all the lines could run on a single 5-pin connector. The rebuild goes to one port, which is what changes the microcontroller (see <a href="#mcu">Microcontroller</a>).</p>
+    <p><b>Connectors.</b> J1 and J2 are Phoenix Contact 1844249 headers here. The rebuild will use the same kind of connector as the team's other boards.</p>
+    <p><b>Power and CAN.</b> J3 is the power input. CAN1 and CAN2 pass the bus straight through, as on the inherited board.</p>
+  </div>
+</div>
+
+<div class="split">
+  <figure id="fig-5">
+    <div class="im line"><a class="zoom" href="../assets/img/a_io.webp"><img loading="lazy" src="../assets/img/a_io.webp" width="648" height="887" alt="IO handling sheet for one port: each of the four signal lines has a series resistor and a BAT54S clamp to ground and VCC, and a mode switch block has a pull-up from VCC to an ADC net with three resistors that a DIP switch connects to ground"></a></div>
+    <figcaption><b>Fig. 5</b>IO handling for port 1 from the handoff. Port 2 is the same.</figcaption>
+  </figure>
+  <div class="prose">
+    <p><b>Protection.</b> Every port pin gets a series resistor and a BAT54S clamp, the same scheme as the inherited board <a class="ref" href="#fig-5">Fig. 5</a>.</p>
+    <p><b>Mode switch.</b> A pull-up from VCC feeds an ADC net, and a DIP switch connects three resistors from that net to ground. Each switch setting gives a different voltage, so the microcontroller reads the mode from one ADC pin instead of one pin per switch.</p>
+  </div>
+</div>
+
+<div class="band">
+  <div class="wrap">
+    <figure id="fig-6">
+      <div class="im line"><a class="zoom" href="../assets/img/a_mcu.webp"><img loading="lazy" src="../assets/img/a_mcu.webp" srcset="../assets/img/a_mcu-800.webp 800w, ../assets/img/a_mcu.webp 1475w" width="1475" height="893" sizes="(max-width: 1100px) 100vw, 1100px" alt="Microcontroller sheet with the 64-pin STM32G474RET6, net labels for two UARTs, two SPIs, two I2Cs, ADC inputs, CAN and the debug pins, plus decoupling capacitors and two status LEDs not yet connected"></a></div>
+      <figcaption><b>Fig. 6</b>Microcontroller sheet from the handoff, with the 64-pin STM32G474RET6 sized for two ports.</figcaption>
+    </figure>
+  </div>
+</div>
+
+<div class="split">
+  <div class="prose">
+    <p><b>Sized for two ports.</b> The first pass used a 64-pin STM32G474RET6 with a UART, SPI, I2C and ADC inputs for each port, plus CAN and the debug pins <a class="ref" href="#fig-6">Fig. 6</a>. Going to one port is why the rebuild needs a new, smaller part.</p>
+  </div>
+  <div class="prose">
+    <p><b>Carried forward.</b> The same check found two things in this sheet. I2C1's clock sits on PB8, which is also BOOT0, so an I2C pull-up there would start the bootloader instead of the program. SPI2's clock pin (PB13) was not assigned yet. Both go into the pin map for the new part.</p>
+  </div>
+</div>
+
 <h2 class="display" id="rebuild">What the rebuild changes</h2>
 <p class="byline">The requirements I set after the knowledge transfer, Dec 13 <a class="ref" href="#fig-1">Fig. 1</a>.</p>
 
@@ -117,7 +162,8 @@
 <div class="rev-wrap">
   <table class="rev">
     <thead><tr><th scope="col">When</th><th scope="col">Step</th></tr></thead>
-    <tr><td>Dec 13</td><td>Took over the project, went through the knowledge transfer, reviewed the inherited design and set the requirements for the rebuild.</td></tr>
+    <tr><td>Handoff</td><td>Drew the first pass of the sensor port, IO handling and microcontroller sheets with the previous owner.</td></tr>
+    <tr><td>Dec 13</td><td>Took over the project, reviewed the inherited design and the first pass, and set the requirements for the rebuild.</td></tr>
     <tr><td>Next</td><td>Choose the microcontroller and draw the pin map.</td></tr>
     <tr><td>Then</td><td>Schematic, layout and fabrication, then a bench test with real sensors on the CAN bus.</td></tr>
   </table>

@@ -70,7 +70,7 @@ PROJECTS = [
         "summary": "Plug a sensor in and A2C puts whatever it outputs (UART, SPI, I2C or analog) on the CAN bus, which makes it a test tool for trying sensors. I inherited the design, reviewed it, and am rebuilding it around one sensor port, 3.3 V or 5 V sensor power, 12 V input and a new microcontroller.",
         "thumb": "a_plan.png", "thumb_size": (1530, 700), "thumb_pos": "50% 50%", "thumb_line": True,
         "thumb_alt": "Block diagram of the planned A2C rebuild",
-        "sections": [("inherited", "What I inherited"), ("review", "Review"), ("rebuild", "Rebuild"), ("mcu", "Microcontroller"), ("status", "Status")],
+        "sections": [("inherited", "What I inherited"), ("review", "Review"), ("firstpass", "First pass"), ("rebuild", "Rebuild"), ("mcu", "Microcontroller"), ("status", "Status")],
     },
     {
         "group": "Robotics",
